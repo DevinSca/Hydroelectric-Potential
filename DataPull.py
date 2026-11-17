@@ -1,12 +1,35 @@
-"""Prepare ORNL non-powered dam data and optional USGS daily streamflow.
+"""DataPull.py — download and prepare non-powered dam data for our group project.
 
-Install: pip install pandas requests
-Run: python DataPull.py
-Inspect columns: python DataPull.py --show-columns
-USGS example: python DataPull.py --site 01646500 --start 2020-01-01 --end 2020-12-31
+WHAT THIS SCRIPT DOES
+1. Downloads ORNL's dataset of non-powered US dams (and caches it locally).
+2. Loads the CSV and keeps the original data for comparison.
+3. Renames key fields, converts head and flow to SI units, and marks usable rows.
+4. Optionally fetches USGS daily river-flow data for a *specified* gage.
+5. Saves cleaned CSV files for the group's separate energy-modeling scripts.
 
-USGS site numbers must be verified independently as hydraulically relevant to
-specific dams. The script does not automatically match gages to dams.
+SETUP / RUN (from the project folder)
+    python -m pip install pandas requests
+    python DataPull.py
+    python DataPull.py --show-columns
+    python DataPull.py --refresh             # re-download the ORNL dataset
+
+OUTPUTS
+    data/TechPotentialNPDs.csv             original ORNL data (download cache)
+    processed_data/dams_cleaned.csv        cleaned dam data for teammates
+    processed_data/usgs_daily_flow.csv     only if --site was specified
+
+HOW A TEAMMATE CAN USE THE RESULT
+    import pandas as pd
+    dams = pd.read_csv('processed_data/dams_cleaned.csv')
+    ready = dams[dams['ready_for_power_model']]
+    # ready['head_m'] and ready['flow_m3s'] are SI-unit model inputs.
+
+IMPORTANT SCIENTIFIC LIMITATIONS
+- ORNL annual/monthly head and flow are modeled inputs; they are not guaranteed
+  to equal net turbine head or water legally/physically available to a turbine.
+- A dam's flow and a USGS gage's flow must NOT be joined without verifying
+  the gage location, diversions, tributaries, and operating conditions.
+- This file prepares data only. Power/energy calculations belong elsewhere.
 """
 from __future__ import annotations
 
@@ -16,6 +39,7 @@ import re
 import pandas as pd
 import requests
 
+## Unit conversions used throughout the cleaned output.
 FT_TO_M = 0.3048
 CFS_TO_M3S = 0.028316846592
 ORNL_CSV_URL = (
@@ -23,8 +47,9 @@ ORNL_CSV_URL = (
     "hydropower-capacity-us-npd/TechPotentialNPDs.csv"
 )
 
-# ORNL field names may differ by release. Add mappings ONLY after checking
-# the downloaded field descriptions; never guess the meaning of a column.
+# Rename selected ORNL columns into simpler names used by the modeling team.
+# These mappings were checked against the columns in our ORNL download.
+# If ORNL changes its CSV, verify the field descriptions before editing.
 COLUMN_MAP = {
     "nididfull": "dam_id",
     "lat": "latitude",
@@ -32,12 +57,15 @@ COLUMN_MAP = {
     "head_ft_yr": "head_ft",
     "q_cfs_yr": "flow_cfs",
 }
+
+# Reuse the same month names when converting all 12 monthly head/flow fields.
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 
 def download_dam_data(csv_path: str | Path, refresh: bool = False) -> Path:
     """Download the official ORNL CSV once, or again with --refresh."""
+    # Cached downloads make repeated runs fast and avoid unnecessary requests.
     path = Path(csv_path)
     if path.is_file() and not refresh:
         print(f"Using cached ORNL dataset: {path}")
@@ -69,6 +97,8 @@ def load_dam_data(csv_path: str | Path) -> pd.DataFrame:
     path = Path(csv_path)
     if not path.is_file():
         raise FileNotFoundError(f"Download the ORNL CSV and save it here: {path}")
+    # Read everything as text first so IDs retain leading zeros. Numeric fields
+    # are converted explicitly during cleaning; blanks become missing values.
     return pd.read_csv(path, dtype=str, low_memory=False).replace(r"^\s*$", pd.NA, regex=True)
 
 
@@ -78,6 +108,7 @@ def clean_dam_data(raw: pd.DataFrame, column_map: dict[str, str] | None = None) 
     Does not delete dams for missing head or flow; these are valuable flags.
     Does not assume all ORNL output columns are physical input measurements.
     """
+    # Work on a copy so the original raw dataframe stays unchanged.
     df = raw.copy()
     mapping = COLUMN_MAP if column_map is None else column_map
     unknown = set(mapping) - set(df.columns)
@@ -87,6 +118,7 @@ def clean_dam_data(raw: pd.DataFrame, column_map: dict[str, str] | None = None) 
         raise ValueError("Each mapped destination column must be unique")
     df = df.rename(columns=mapping)
     # ORNL annual modeled head/flow, not necessarily net head/turbine-available flow.
+    # Convert only known numerical fields; invalid entries become NaN (missing).
     numeric_columns = ["head_ft", "flow_cfs", "latitude", "longitude", "cap_mw", "gen_mwh_yr", "cf_yr", "q30_cfs"]
     numeric_columns += [f"head_ft_{m}" for m in MONTHS]
     numeric_columns += [f"q_cfs_{m}" for m in MONTHS]
@@ -95,6 +127,8 @@ def clean_dam_data(raw: pd.DataFrame, column_map: dict[str, str] | None = None) 
     for name in numeric_columns:
         if name in df.columns:
             df[name] = pd.to_numeric(df[name].astype("string").str.replace(",", "", regex=False), errors="coerce")
+    # Add SI-unit columns while preserving the original imperial-unit columns.
+    # Missing/nonphysical head is excluded; zero flow is allowed (no generation).
     for suffix in ("", *(f"_{m}" for m in MONTHS)):
         head_src = f"head_ft{suffix}"
         flow_src = f"flow_cfs" if not suffix else f"q_cfs{suffix}"
@@ -103,6 +137,8 @@ def clean_dam_data(raw: pd.DataFrame, column_map: dict[str, str] | None = None) 
         if flow_src in df.columns:
             df[f"flow_m3s{suffix}"] = (df[flow_src] * CFS_TO_M3S).where(df[flow_src] >= 0)
     # Preserve original annual source fields and monthly source fields.
+    # These flags tell teammates which rows have the two minimum inputs for
+    # a simple P = rho*g*Q*H*efficiency model (not full site feasibility).
     df["has_head"] = df["head_m"].notna() if "head_m" in df else False
     df["has_flow"] = df["flow_m3s"].notna() if "flow_m3s" in df else False
     df["ready_for_power_model"] = df["has_head"] & df["has_flow"]
@@ -116,6 +152,7 @@ def get_usgs_daily_flow(site_id: str, start: str, end: str) -> pd.DataFrame:
     tributaries, and releases. Values are observed river discharge, NOT
     necessarily turbine-available flow.
     """
+    # This is optional: only used when --site is supplied on the command line.
     if not re.fullmatch(r"\d{8,15}", site_id):
         raise ValueError("USGS site ID must contain 8 to 15 digits (as text)")
     start_date, end_date = pd.Timestamp(start), pd.Timestamp(end)
@@ -131,6 +168,7 @@ def get_usgs_daily_flow(site_id: str, start: str, end: str) -> pd.DataFrame:
     response.raise_for_status()
     payload = response.json()
     records = []
+    # USGS JSON can contain multiple time series. Keep only discharge (00060).
     for series in payload.get("value", {}).get("timeSeries", []):
         variable = series.get("variable", {})
         if not any(c.get("value") == "00060" for c in variable.get("variableCode", [])):
@@ -155,6 +193,8 @@ def export_data(dams: pd.DataFrame, output_dir: str | Path, flow: pd.DataFrame |
     """Save cleaned data without silently linking unrelated dam and gage rows."""
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
+    # The group should use this exported CSV rather than re-downloading data
+    # in every calculation/plotting script.
     dams.to_csv(output / "dams_cleaned.csv", index=False)
     if flow is not None:
         flow.to_csv(output / "usgs_daily_flow.csv", index=False)
@@ -165,6 +205,7 @@ def export_data(dams: pd.DataFrame, output_dir: str | Path, flow: pd.DataFrame |
 
 
 def main() -> None:
+    # Command-line options let us run the same script without editing code.
     parser = argparse.ArgumentParser(description="Clean ORNL NPD data and optionally fetch USGS flow")
     parser.add_argument("--csv", default="data/TechPotentialNPDs.csv", help="Local cache path for ORNL CSV")
     parser.add_argument("--refresh", action="store_true", help="Download a fresh copy even if cached")
@@ -174,6 +215,7 @@ def main() -> None:
     parser.add_argument("--start", default="2020-01-01")
     parser.add_argument("--end", default="2020-12-31")
     args = parser.parse_args()
+    # Main pipeline: download -> load -> clean -> optional USGS -> export.
     download_dam_data(args.csv, refresh=args.refresh)
     raw = load_dam_data(args.csv)
     if args.show_columns:
@@ -186,5 +228,7 @@ def main() -> None:
     export_data(cleaned, args.output, flow)
 
 
+
+# Run main() only when executed directly, not when another file imports us.
 if __name__ == "__main__":
     main()

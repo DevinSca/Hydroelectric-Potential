@@ -1,12 +1,6 @@
-
 import pandas as pd
 import numpy as np
 import requests
-
-
-# -------------------------------------------------------
-# Function 1: Download CWMS dam data
-# -------------------------------------------------------
 
 def get_dams():
     """
@@ -27,7 +21,6 @@ def get_dams():
     columns = [
         "OBJECTID", "NIDID", "PUBLIC_NAME", "LOCATION_KIND_ID",
         "CUR_ELEV", "TW_ELEV", "CUR_OUTFLOW",
-        "CUR_OUTFLOW_DAILY_AVG",
         "UNIT_ID_ELEV", "UNIT_ID_FLOW",
         "ELEV_DATE", "TW_ELEV_DATE", "OUTFLOW_DATE"
     ]
@@ -70,56 +63,6 @@ def get_dams():
     return pd.DataFrame(records, columns=columns)
 
 
-# -------------------------------------------------------
-# Function 2: Examine missing data
-# -------------------------------------------------------
-
-def diagnose_dams(dams):
-    """
-    Print data availability and location-type diagnostics.
-
-    Parameters
-    ----------
-    dams : pandas.DataFrame
-        Original CWMS dataset.
-
-    Returns
-    -------
-    None
-    """
-
-    required = [
-        "NIDID", "CUR_ELEV", "TW_ELEV", "CUR_OUTFLOW"
-    ]
-
-    print("\nTotal CWMS records:", len(dams))
-
-    print("\nNonmissing values by column:")
-    print(dams[required + ["CUR_OUTFLOW_DAILY_AVG"]].notna().sum())
-
-    print("\nMissing values by column:")
-    print(dams[required].isna().sum())
-
-    print("\nRecords with all four required fields:")
-    print(len(dams.dropna(subset=required)))
-
-    print("\nAvailable measurement combinations:")
-    print(dams[required].notna().value_counts())
-
-    print("\nLocation types:")
-    print(dams["LOCATION_KIND_ID"].value_counts(dropna=False))
-
-    print("\nMeasurements available by location type:")
-    print(
-        dams.groupby("LOCATION_KIND_ID")[
-            ["CUR_ELEV", "TW_ELEV", "CUR_OUTFLOW"]
-        ].count()
-    )
-
-
-# -------------------------------------------------------
-# Function 3: Clean incomplete dam records
-# -------------------------------------------------------
 
 def clean_dams(dams):
     """
@@ -165,10 +108,33 @@ def clean_dams(dams):
 
     return dams.reset_index(drop=True)
 
+def convert_dates(dams):
+    """
+    Convert Unix timestamps (milliseconds) into readable dates.
 
-# -------------------------------------------------------
-# Function 4: Exclude dams with hydropower
-# -------------------------------------------------------
+    Parameters
+    ----------
+    dams : pandas.DataFrame
+        Cleaned dam dataset containing timestamp columns.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Dataset with dates formatted as YYYY-MM-DD HH:MM:SS.
+    """
+
+    dams = dams.copy()
+
+    # Columns containing Unix timestamps
+    date_columns = ["ELEV_DATE", "TW_ELEV_DATE", "OUTFLOW_DATE"]
+
+    for column in date_columns:
+        # Convert milliseconds to readable UTC dates
+        dams[column] = pd.to_datetime(
+            dams[column], unit="ms", errors="coerce", utc=True)
+
+    return dams
+
 
 def remove_hydropower(dams):
     """
@@ -263,9 +229,6 @@ def remove_hydropower(dams):
     return dams.reset_index(drop=True)
 
 
-# -------------------------------------------------------
-# Function 5: Calculate gross hydraulic head
-# -------------------------------------------------------
 
 def find_head(dams):
     """
@@ -294,9 +257,6 @@ def find_head(dams):
     return dams
 
 
-# -------------------------------------------------------
-# Function 6: Extract discharge
-# -------------------------------------------------------
 
 def get_flow(dams):
     """
@@ -328,22 +288,21 @@ def get_flow(dams):
 # Step 1: Download original data
 dams = get_dams()
 
-# Step 2: Diagnose missing data before cleaning
-diagnose_dams(dams)
-
-# Step 3: Remove incomplete records
+# Step 2: Clean Data
 dams = clean_dams(dams)
 print("\nAfter cleaning:", len(dams))
 
-# Step 4: Exclude dams listed as hydroelectric
-dams = remove_hydropower(dams)
-print("After hydropower filtering:", len(dams))
+# Step 4: Convert timestamps into readable dates
+dams = convert_dates(dams)
 
-# Step 5: Calculate head and extract discharge
+# Step 5: Remove dams with hydropower purpose
+dams = remove_hydropower(dams)
+
+# Step 6: Calculate head and extract discharge
 dams = find_head(dams)
 dams = get_flow(dams)
 
-# Step 6: Display the results
+# Step 7: Display the results
 display_columns = [
     "NIDID", "PUBLIC_NAME", "LOCATION_KIND_ID",
     "H", "Q", "UNIT_ID_ELEV", "UNIT_ID_FLOW",
@@ -355,9 +314,10 @@ display_columns = [
     col for col in display_columns if col in dams.columns
 ]
 
+#Print the first few entries of the dataset
 print("\nFinal dataset:")
 print(dams[display_columns].head(25))
-
+# Show number of dams we can analyze
 print("\nFinal number of dams:", len(dams))
 
 # Save the resulting dataset if any records remain

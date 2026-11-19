@@ -1,3 +1,5 @@
+\usepackage{amsmath}
+
 # Hydroelectric-Potential
 ### Abstract
 We intend to analyze the hydroelectric potential of dams in the United States that don't already have hydroelectric infrastructure. Given the specifics of the dam, we will choose the most appropriate turbine, and calculate the maximum power generation capability of the dam.
@@ -35,7 +37,8 @@ We then aim to determine the best turbine given the requirements we researched o
 ## Power Generation:
 
 The output power of a turbine is calculated as:
-$Pt=p*g*H_n*Q*n_t [watt]$
+$P_t=p*g*H_n*Q*n_t [watts]$
+
 - Pt=Power generated in turbine shaft 
 - p=Water density (1000 kg/m^3) 
 - Hn= Net Head 

@@ -8,14 +8,14 @@ We will be taking an inventory of dams from an API call from ArcGIS and cross-re
 We then aim to determine the best turbine given the requirements we researched on head, flow, and efficiency limits for each design. After determining the appropriate turbine, the potential power generation will be calculated. We will compare the power generation capabilities of all entries we analyzed, and select the top 3 dams that would generate the most power and consequently, benefit the most from a hydroelectric installation.
 
 ## Propeller research
-Axial/Propeller turbine:
+### Axial/Propeller turbine:
 
 - Max flow 1,000,000 cfs
 - max head: 220 ft
 - max output: 200,000 KW
 - avg max efficiency: 94%
 
-Francis Turbine: 
+### Francis Turbine: 
 
 - Max Flow: 1,000,000 cfs
 - max head: 15,000 ft
@@ -24,7 +24,7 @@ Francis Turbine:
 - avg max efficiency: 90%
 
 
-Pelton turbine
+### Pelton turbine
 - Max flow: 1765 cfs
 - Max Head: 5905 ft
 - max output 435,000 KW
@@ -35,7 +35,7 @@ Pelton turbine
 ## Power Generation:
 
 The output power of a turbine is calculated as:
-Pt=p*g*Hn*Q*nt (watt) 
+$Pt=p*g*H_n*Q*n_t [watt]$
 - Pt=Power generated in turbine shaft 
 - p=Water density (1000 kg/m^3) 
 - Hn= Net Head 

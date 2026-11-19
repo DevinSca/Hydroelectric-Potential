@@ -193,7 +193,7 @@ def check_power_limits(dams):
             dams.loc[index, "Turbine"] = best_turbine
             dams.loc[index, "Efficiency"] = best_efficiency
             dams.loc[index, "Power (W)"] = best_power
-            dams.loc[index, "Power (kW)"] = best_power / 1000
+            dams.loc[index, "Power (MW)"] = best_power / 1000
 
     return dams
 
@@ -243,3 +243,4 @@ top_three = top_three_dams(dams)
 # Display results
 print("Top Three Dams by Power Output:")
 print(top_three.to_string(index=False))
+print(dams)

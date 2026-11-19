@@ -1,1 +1,5 @@
-Write a python funciton utillizing pandas that takes in a csv file using pd.load_csv with headings: and creates a dataframe called dams, that
+Write a python funciton utillizing only pandas, numpy, and basic python (filtering is okay) that takes in a csv file by the name: non_hydropower_dams.csv using pd.load_csv with headings: 
+OBJECTID,	NIDID,	PUBLIC_NAME,	LOCATION_KIND_ID,	CUR_ELEV,	TW_ELEV,	CUR_OUTFLOW,	UNIT_ID_ELEV,	UNIT_ID_FLOW, ELEV_DATE,	TW_ELEV_DATE,	OUTFLOW_DATE,	PURPOSES,	H,	Q, and creates a dataframe called dams from this data. 
+Filter the dataframe it so that we only have the NIDID, Name, Q, and H.
+
+Next, write a function that finds the best dam given the data to find the turbine of the highest efficency that works for the given constraints

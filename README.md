@@ -1,11 +1,14 @@
 # Hydroelectric-Potential
 Analyzing the hydroelectric potential of dams in the United States that don't already have hydroelectric infastructure.
 
-Dam Research (https://www.researchgate.net/publication/387968494_DESIGN_AND_ANALYSIS_OF_HYDRO_TURBINES_FOR_ELECTRICAL_POWER_GENERATION)
+Dam Research 
+https://www.researchgate.net/publication/387968494_DESIGN_AND_ANALYSIS_OF_HYDRO_TURBINES_FOR_ELECTRICAL_POWER_GENERATION
 https://www.sciencedirect.com/topics/engineering/francis-turbines
 https://www.sciencedirect.com/science/article/pii/S2090447921004627
 https://www.sciencedirect.com/science/article/pii/S1270963826016676
 
+
+## Propeller research
 Axial/Propeller turbine:
 
 - Max flow 1,000,000 cfs
@@ -30,7 +33,8 @@ Pelton turbine
 
 <img width="1142" height="478" alt="image" src="https://github.com/user-attachments/assets/2e019b43-e7e0-432f-9e70-66b532b37637" />
 
-Power Generation:
+## Power Generation:
+
 The output power of a turbine is calculated as:
 Pt=p*g*Hn*Q*nt (watt) 
 - Pt=Power generated in turbine shaft 

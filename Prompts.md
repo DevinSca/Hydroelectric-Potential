@@ -18,3 +18,24 @@ Next, Find the three dams that generated the most power, and give the name, heig
 
 
 > with the same code restricitons (pandas and basic python) write a function after the apower generation to see if the generated power is more than that turbine can handle, and if another turbine that is more capable would generate more power, and if not, cap the power at the turbine's cap
+
+
+Write Python code that creates a horizontal bar graph displaying the top 10 dams with the highest potential hydroelectric power output.
+
+The plotting code will be stored in a separate Python file from the code responsible for collecting data and calculating power output.
+
+Use the existing pandas DataFrame, which contains the dam names in the "Name" column and their calculated power output in the "Power (MW)" column.
+
+The code should:
+
+1. Identify the 10 dams with the highest calculated power output.
+2. Create a horizontal bar graph using Matplotlib.
+3. Display the dam names along the y-axis, with each name corresponding to its appropriate bar.
+4. Display potential power output along the x-axis, labeled "Potential Hydroelectric Power (MW)".
+5. Arrange the bars so that the dam with the highest power output appears at the top.
+6. Include an appropriate graph title and readable axis labels.
+7. Use a single function that can be imported and called from the main calculation script.
+
+Keep the code simple, readable, and beginner-friendly, avoiding unnecessarily advanced Python techniques. Include comments and a docstring explaining what the function does and how it works so that other group members can easily understand and modify it.
+
+The function should use the power values already calculated by the main script rather than calculating them again.

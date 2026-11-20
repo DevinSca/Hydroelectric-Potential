@@ -284,46 +284,46 @@ def get_flow(dams):
 # -------------------------------------------------------
 # Main script
 # -------------------------------------------------------
+if __name__ == "__main__": #checks to make sure the script is being run directly, not imported
+    # Step 1: Download original data
+    dams = get_dams()
 
-# Step 1: Download original data
-dams = get_dams()
+    # Step 2: Clean Data
+    dams = clean_dams(dams)
+    print("\nAfter cleaning:", len(dams))
 
-# Step 2: Clean Data
-dams = clean_dams(dams)
-print("\nAfter cleaning:", len(dams))
+    # Step 4: Convert timestamps into readable dates
+    dams = convert_dates(dams)
 
-# Step 4: Convert timestamps into readable dates
-dams = convert_dates(dams)
+    # Step 5: Remove dams with hydropower purpose
+    dams = remove_hydropower(dams)
 
-# Step 5: Remove dams with hydropower purpose
-dams = remove_hydropower(dams)
+    # Step 6: Calculate head and extract discharge
+    dams = find_head(dams)
+    dams = get_flow(dams)
 
-# Step 6: Calculate head and extract discharge
-dams = find_head(dams)
-dams = get_flow(dams)
+    # Step 7: Display the results
+    display_columns = [
+        "NIDID", "PUBLIC_NAME", "LOCATION_KIND_ID",
+        "H", "Q", "UNIT_ID_ELEV", "UNIT_ID_FLOW",
+        "PURPOSES"
+    ]
 
-# Step 7: Display the results
-display_columns = [
-    "NIDID", "PUBLIC_NAME", "LOCATION_KIND_ID",
-    "H", "Q", "UNIT_ID_ELEV", "UNIT_ID_FLOW",
-    "PURPOSES"
-]
+    # Only select columns actually present
+    display_columns = [
+        col for col in display_columns if col in dams.columns
+    ]
 
-# Only select columns actually present
-display_columns = [
-    col for col in display_columns if col in dams.columns
-]
+    #Print the first few entries of the dataset
+    print("\nFinal dataset:")
+    print(dams[display_columns].head(25))
+    # Show number of dams we can analyze
+    print("\nFinal number of dams:", len(dams))
 
-#Print the first few entries of the dataset
-print("\nFinal dataset:")
-print(dams[display_columns].head(25))
-# Show number of dams we can analyze
-print("\nFinal number of dams:", len(dams))
-
-# Save the resulting dataset if any records remain
-if not dams.empty:
-    dams.to_csv("non_hydropower_dams.csv", index=False)
-    print("\nSaved to non_hydropower_dams.csv")
-else:
-    print("\nNo complete non-hydropower records found.")
-    print("Review the diagnostics to identify the limiting field.")
+    # Save the resulting dataset if any records remain
+    if not dams.empty:
+        dams.to_csv("non_hydropower_dams.csv", index=False)
+        print("\nSaved to non_hydropower_dams.csv")
+    else:
+        print("\nNo complete non-hydropower records found.")
+        print("Review the diagnostics to identify the limiting field.")

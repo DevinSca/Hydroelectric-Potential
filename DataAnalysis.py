@@ -193,7 +193,7 @@ def check_power_limits(dams):
             dams.loc[index, "Turbine"] = best_turbine
             dams.loc[index, "Efficiency"] = best_efficiency
             dams.loc[index, "Power (W)"] = best_power
-            dams.loc[index, "Power (MW)"] = best_power / 1000
+            dams.loc[index, "Power (MW)"] = best_power / 1_000_000
 
     return dams
 
@@ -223,24 +223,24 @@ def top_three_dams(dams):
 # --------------------------------------------------
 # Main script
 # --------------------------------------------------
+if __name__ == "__main__":#checks to make sure the script is being run directly, not imported
 
+    # Load dam data
+    dams = load_dams("non_hydropower_dams.csv")
 
-# Load dam data
-dams = load_dams("non_hydropower_dams.csv")
+    # Select the most efficient turbine
+    dams = select_turbine(dams)
 
-# Select the most efficient turbine
-dams = select_turbine(dams)
+    # Calculate initial power output
+    dams = calculate_power(dams)
 
-# Calculate initial power output
-dams = calculate_power(dams)
+    # Check power limits and switch turbines if beneficial
+    dams = check_power_limits(dams)
 
-# Check power limits and switch turbines if beneficial
-dams = check_power_limits(dams)
+    # Find the three dams with the highest power output
+    top_three = top_three_dams(dams)
 
-# Find the three dams with the highest power output
-top_three = top_three_dams(dams)
-
-# Display results
-print("Top Three Dams by Power Output:")
-print(top_three.to_string(index=False))
-print(dams)
+    # Display results
+    print("Top Three Dams by Power Output:")
+    print(top_three.to_string(index=False))
+    print(dams)

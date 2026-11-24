@@ -39,3 +39,18 @@ The code should:
 Keep the code simple, readable, and beginner-friendly, avoiding unnecessarily advanced Python techniques. Include comments and a docstring explaining what the function does and how it works so that other group members can easily understand and modify it.
 
 The function should use the power values already calculated by the main script rather than calculating them again.
+
+
+Write a python code that creates a graph that displays comparing conditions to outputs. (head height/flow vs. power output).
+The plotting code will be stored in a separate python file from the code responsible for collecting data and calculating power output.
+Use the existing pandas DataFrame, which contains the dam names in the "Name" column and their calculated power output in the "Power (MW)" column.
+
+The code should: 
+1. compare the head height/flow vs the power output
+2. Display the head height/flow along the y-axis, with equal spacing
+3. Display the potential power output along the x-axis, labeled "Potential Hydroelectric Power (MW)".
+4. Include an appropriate graph title and readable axis labels.
+5. Use a single function that can be imported and called from the main calculation script.
+
+Keep the code simple, readable, and beginner-friendly, avoid unnessarily advanced python techniques. Include any comments and a docstring that explains what the function does and how it workds so that the other group memebers/viewers can easily understand and modify it.
+The function should use the power values already calculated by the main script rather than calculating them again.

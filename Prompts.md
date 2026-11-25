@@ -39,3 +39,80 @@ The code should:
 Keep the code simple, readable, and beginner-friendly, avoiding unnecessarily advanced Python techniques. Include comments and a docstring explaining what the function does and how it works so that other group members can easily understand and modify it.
 
 The function should use the power values already calculated by the main script rather than calculating them again.
+
+Write Python code that creates three scatter plots to help analyze how the physical characteristics of dams relate to their calculated potential hydroelectric power output.
+
+The plotting code will be stored in a separate file called DataPlots.py. Our group member's file, DataAnalysis.py, already handles loading and cleaning the dam data, selecting turbines, calculating power output, and checking turbine power limits.
+
+The plotting code should import the necessary functions from DataAnalysis.py rather than repeating the calculations.
+
+**The code should create the following three graphs:**
+
+1. Flow Rate vs. Power Output
+
+Create a scatter plot comparing the water flow rate of each dam to its calculated potential hydroelectric power output.
+
+- X-axis: Flow Rate (cfs)
+- Y-axis: Potential Hydroelectric Power (MW)
+- Each point should represent one dam.
+- Use different colors to distinguish between the selected turbine types (Pelton, Francis, Axial/Propeller, etc.).
+- Include a legend identifying each turbine type.
+- Use a logarithmic scale on the x-axis to make dams with significantly different flow rates easier to distinguish.
+
+2. Hydraulic Head vs. Power Output
+
+Create a scatter plot comparing the hydraulic head of each dam to its calculated potential hydroelectric power output.
+
+- X-axis: Hydraulic Head (ft)
+- Y-axis: Potential Hydroelectric Power (MW)
+- Each point should represent one dam.
+- Use different colors to distinguish between turbine types.
+- Include a legend identifying each turbine type.
+- Use a logarithmic scale on the x-axis to make differences in hydraulic head easier to visualize.
+
+3. Combined Flow Rate and Hydraulic Head vs. Power Output
+
+Create a third scatter plot that combines flow rate and hydraulic head to better illustrate their relationship with potential hydroelectric power.
+
+Since hydroelectric power depends on both flow rate and hydraulic head, calculate the product of the two variables:
+
+QH = Q * H
+
+- X-axis: Flow Rate × Hydraulic Head (cfs·ft)
+- Y-axis: Potential Hydroelectric Power (MW)
+- Each point should represent one dam.
+- Use different colors to distinguish between turbine types.
+- Include a legend identifying each turbine type.
+- This graph should help demonstrate how combining flow rate and hydraulic head relates to calculated power output.
+
+4. Correlation Analysis
+
+In addition to the graphs, calculate the Pearson correlation coefficients for:
+
+- Flow Rate vs. Power Output
+- Hydraulic Head vs. Power Output
+- Combined Flow Rate × Hydraulic Head vs. Power Output
+
+Print these correlation coefficients in the terminal, rounded to three decimal places, so we can compare the strength of each linear relationship.
+
+The correlation calculations should use the existing pandas DataFrame and should not modify the original dataset.
+
+Code Requirements:
+
+- Use Matplotlib to create all three graphs.
+- Keep the code simple, readable, and beginner-friendly. Avoid unnecessarily advanced Python techniques.
+- Create a separate function for each graph.
+- Include comments and docstrings explaining what each function does.
+- Import and reuse the functions from DataAnalysis.py.
+- Use the existing DataFrame columns: "Q", "H", "Power (MW)", and "Turbine".
+- Do not recalculate power output inside the plotting functions.
+- Keep the colors for each turbine type consistent across all three graphs.
+- Include clear graph titles, axis labels, legends, and grid lines.
+- Make sure the graphs are easy to read, especially when some dams have much larger values than others.
+- Make sure the functions can be called from Main.py or run directly through `DataPlots.py.
+
+The purpose of these graphs is to help our group understand how flow rate and hydraulic head individually affect potential hydroelectric power output and how combining these two variables better explains the results.
+
+We want to demonstrate that flow rate and hydraulic head are both important factors in hydroelectric power generation, while also showing how different turbine selections and their power limitations affect the calculated outputs.
+
+Keep the code organized so other group members can easily understand, modify, and build upon it.

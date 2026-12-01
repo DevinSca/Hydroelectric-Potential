@@ -223,7 +223,7 @@ def top_three_dams(dams):
 # --------------------------------------------------
 # Main script
 # --------------------------------------------------
-if __name__ == "__main__":#checks to make sure the script is being run directly, not imported
+if __name__ == "__main__": #checks to make sure the script is being run directly, not imported
 
     # Load dam data
     dams = load_dams("non_hydropower_dams.csv")

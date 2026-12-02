@@ -57,6 +57,7 @@ def plot_top_10_dams():
     # Make sure labels fit inside the figure
     plt.tight_layout()
 
+    #plt.savefig("top_10_dams.png")
     # Display the graph
     plt.show()
 
@@ -90,6 +91,7 @@ def plot_head_vs_power(dams):
     plt.legend(title="Turbine Type")
     plt.grid(alpha=0.3)
     plt.tight_layout()
+    #plt.savefig("head_vs_power.png")
     plt.show()
 
 
@@ -124,6 +126,7 @@ def plot_flow_vs_power(dams):
     plt.legend(title="Turbine Type")
     plt.grid(alpha=0.3)
     plt.tight_layout()
+    #plt.savefig("flow_vs_power.png")
     plt.show()
 
 
@@ -153,6 +156,7 @@ def plot_turbine_distribution(dams):
     plt.title("Distribution of Selected Turbine Types")
 
     plt.tight_layout()
+    #plt.savefig("turbine_distribution.png")
     plt.show()
 
 
@@ -192,6 +196,7 @@ def plot_combined_vs_power(dams):
     plt.legend(title="Turbine Type")
     plt.grid(alpha=0.3)
     plt.tight_layout()
+    #plt.savefig("combined_flow_and_head_vs_power.png")
     plt.show()
 
 if __name__ == "__main__":
@@ -203,6 +208,7 @@ if __name__ == "__main__":
     dams = check_power_limits(dams)
 
     # Generate the three graphs
+    plot_top_10_dams()
     plot_head_vs_power(dams)
     plot_flow_vs_power(dams)
     plot_turbine_distribution(dams)

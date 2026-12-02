@@ -25,6 +25,7 @@ def get_dams():
         "ELEV_DATE", "TW_ELEV_DATE", "OUTFLOW_DATE"
     ]
 
+    # Whole bunch of stuff to make sure the JSON stops having errors
     records = []
     offset = 0
     page_size = 1000
@@ -40,10 +41,12 @@ def get_dams():
             "f": "json"
         }
 
+        # Actually getting the data from the URL and vonverting to a JSON
         response = requests.get(url, params=params, timeout=30)
         response.raise_for_status()
         data = response.json()
 
+        # More stuff to stop errors
         if "error" in data:
             raise RuntimeError(data["error"])
 

@@ -37,4 +37,15 @@ def plot_conditions_vs_power(dams):
 
     plt.suptitle("Dam Conditions Compared with Potential Power Output")
     plt.tight_layout()
+    plt.savefig("dam_conditions_vs_power.png", dpi=200)
     plt.show()
+
+from DataAnalysis import load_dams, select_turbine, calculate_power, check_power_limits
+
+dams = load_dams("non_hydropower_dams.csv")
+dams = select_turbine(dams)
+dams = calculate_power(dams)
+dams = check_power_limits(dams)
+
+plot_conditions_vs_power(dams)
+

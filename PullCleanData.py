@@ -208,9 +208,10 @@ def find_head(dams):
         Dataset with an additional H column in the
         original elevation units.
     """
-
+    #make a copy of the dataset
     dams = dams.copy()
 
+    #Find the water "head" by finding the difference between source elevation and sink elevations
     dams["H"] = np.abs(
         dams["CUR_ELEV"] - dams["TW_ELEV"]
     )
@@ -234,9 +235,10 @@ def get_flow(dams):
         Dataset with Q representing current outflow,
         in the original flow units.
     """
-
+    #Make a copy of the dams dataset
     dams = dams.copy()
 
+    #Find flowrate from current outflow
     dams["Q"] = dams["CUR_OUTFLOW"]
 
     return dams

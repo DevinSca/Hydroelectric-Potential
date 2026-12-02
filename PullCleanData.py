@@ -13,10 +13,7 @@ def get_dams():
         outflow measurements, measurement dates, and units.
     """
 
-    url = (
-        "https://geospatial.sec.usace.army.mil/server/rest/"
-        "services/CWMS/cwms_all/FeatureServer/0/query"
-    )
+    url = ("https://geospatial.sec.usace.army.mil/server/rest/services/CWMS/cwms_all/FeatureServer/0/query")
 
     columns = [
         "OBJECTID", "NIDID", "PUBLIC_NAME", "LOCATION_KIND_ID",
@@ -25,44 +22,23 @@ def get_dams():
         "ELEV_DATE", "TW_ELEV_DATE", "OUTFLOW_DATE"
     ]
 
-    # Whole bunch of stuff to make sure the JSON stops having errors
+    # Set URL Parameters outside of link for ease of changing
+    params = {
+        "where": "1=1",
+        "outFields": ",".join(columns),
+        "returnGeometry": "false",
+        "f": "json"
+    }
+
+    data = requests.get(url, params=params).json()
+
     records = []
-    offset = 0
-    page_size = 1000
 
-    while True:
-        params = {
-            "where": "1=1",
-            "outFields": ",".join(columns),
-            "returnGeometry": "false",
-            "orderByFields": "OBJECTID ASC",
-            "resultOffset": offset,
-            "resultRecordCount": page_size,
-            "f": "json"
-        }
+    #API structure is features-attributes-data, so add data to records
+    for feature in data["features"]:
+        records.append(feature["attributes"])
 
-        # Actually getting the data from the URL and vonverting to a JSON
-        response = requests.get(url, params=params, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-
-        # More stuff to stop errors
-        if "error" in data:
-            raise RuntimeError(data["error"])
-
-        features = data.get("features", [])
-
-        if not features:
-            break
-
-        for feature in features:
-            records.append(feature["attributes"])
-
-        offset += len(features)
-
-        if len(features) < page_size:
-            break
-
+    #Change records to dataframe with set column names and return it
     return pd.DataFrame(records, columns=columns)
 
 
@@ -91,24 +67,15 @@ def clean_dams(dams):
 
     # Convert measurements to numbers; invalid entries become NaN
     for column in required[1:]:
-        dams[column] = pd.to_numeric(
-            dams[column], errors="coerce"
-        )
+        dams[column] = pd.to_numeric(dams[column], errors="coerce")
 
     # Remove infinite measurement values
-    dams[required[1:]] = dams[required[1:]].replace(
-        [np.inf, -np.inf], np.nan
-    )
+    dams[required[1:]] = dams[required[1:]].replace([np.inf, -np.inf], np.nan)
 
     # Remove rows with missing measurements or identifiers
     dams = dams.dropna(subset=required).copy()
 
-    # Standardize dam identifiers
-    dams["NIDID"] = dams["NIDID"].astype(str).str.strip()
-
-    # Remove blank identifiers
-    dams = dams[dams["NIDID"] != ""]
-
+    #Return dams list with indices re-mapped
     return dams.reset_index(drop=True)
 
 def convert_dates(dams):
@@ -131,6 +98,7 @@ def convert_dates(dams):
     # Columns containing Unix timestamps
     date_columns = ["ELEV_DATE", "TW_ELEV_DATE", "OUTFLOW_DATE"]
 
+    #For each column with an associated date, change it to datetime in pandas
     for column in date_columns:
         # Convert milliseconds to readable UTC dates
         dams[column] = pd.to_datetime(
@@ -158,10 +126,6 @@ def remove_hydropower(dams):
         Records with matched NID information and no
         listed hydroelectric purpose.
     """
-
-    if dams.empty:
-        return dams.copy()
-
     url = (
         "https://geospatial.sec.usace.army.mil/dls/rest/"
         "services/NID/National_Inventory_of_Dams_Public_Service/"
@@ -179,7 +143,7 @@ def remove_hydropower(dams):
             "'" + dam_id.replace("'", "''") + "'"
             for dam_id in group
         ]
-
+        #Parameters seperate from URL
         params = {
             "where": "NIDID IN (" + ",".join(quoted) + ")",
             "outFields": "NIDID,PURPOSES",
@@ -187,25 +151,19 @@ def remove_hydropower(dams):
             "f": "json"
         }
 
+        #Call the API and make it a json so it is readable
         response = requests.get(url, params=params, timeout=30)
         response.raise_for_status()
         data = response.json()
 
-        if "error" in data:
-            raise RuntimeError(data["error"])
-
+        #Following API structure of features-attributes-data, put the data into records
         for feature in data.get("features", []):
             records.append(feature["attributes"])
 
+    #Find the NIDs and purposes from this data we just found, turn it into a dataframe
     nid = pd.DataFrame(records, columns=["NIDID", "PURPOSES"])
 
-    if nid.empty:
-        print("WARNING: No NID identifiers matched.")
-        return dams.iloc[0:0].copy()
-
-    nid["NIDID"] = nid["NIDID"].astype(str).str.strip()
-
-    # Report matching before removing hydroelectric dams
+    # DEBUGGING: Report matching before removing hydroelectric dams
     matches = dams["NIDID"].isin(nid["NIDID"]).sum()
     print("\nRecords matched to NID:", matches)
 
@@ -213,14 +171,14 @@ def remove_hydropower(dams):
     nid = nid.dropna(subset=["PURPOSES"]).copy()
     nid = nid[nid["PURPOSES"].str.strip() != ""]
 
+    #DEBUGGING: looking at purposes
     print("\nExample NID purpose values:")
     print(nid["PURPOSES"].value_counts().head(10))
 
     # Exclude dams listing hydroelectric generation
-    hydro = nid["PURPOSES"].str.contains(
-        "Hydroelectric", case=False, na=False
-    )
-
+    hydro = nid["PURPOSES"].str.contains("Hydroelectric", case=False, na=False)
+    
+    # Masks to only have values of nid that aren't in hydro
     nid = nid[~hydro]
 
     # Prevent duplicate NID entries from multiplying rows
@@ -325,7 +283,7 @@ if __name__ == "__main__": #checks to make sure the script is being run directly
 
     # Save the resulting dataset if any records remain
     if not dams.empty:
-        dams.to_csv("non_hydropower_dams.csv", index=False)
+        #dams.to_csv("non_hydropower_dams.csv", index=False)
         print("\nSaved to non_hydropower_dams.csv")
     else:
         print("\nNo complete non-hydropower records found.")

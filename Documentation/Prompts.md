@@ -26,7 +26,7 @@ Next, Find the three dams that generated the most power, and give the name, heig
 Given to CU Chat GPT Wed, Nov 18 at 9:28 PM
 
 (November 18, 9PM) Specification update: Turbine selection does depend on power input
-with the same code restricitons (pandas and basic python) write a function after the apower generation to see if the generated power is more than that turbine can handle, and if another turbine that is more capable would generate more power, and if not, cap the power at the turbine's cap
+>with the same code restricitons (pandas and basic python) write a function after the apower generation to see if the generated power is more than that turbine can handle, and if another turbine that is more capable would generate more power, and if not, cap the power at the turbine's cap
 Given to CU Chat GPT Wed, Nov 18 at 9:39 PM
 
 Write Python code that creates a horizontal bar graph displaying the top 10 dams with the highest potential hydroelectric power output.

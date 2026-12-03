@@ -241,6 +241,7 @@ if __name__ == "__main__": #checks to make sure the script is being run directly
     top_three = top_three_dams(dams)
 
     # Display results
+    dams.to_csv("dam_power.csv", index=False)
     print("Top Three Dams by Power Output:")
     print(top_three.to_string(index=False))
     print(dams)

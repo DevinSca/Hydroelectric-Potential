@@ -1,3 +1,5 @@
+(11/17/26) Specifications: Ignore entries that have missing valid datafields, assign turbine by requirements on height and flow rate, ignore power cap
+
 > I am working on a project that involves analyzing dams around the United States that don't currently have hydroelectric power capabilities, and given at least two different turbine designs, calculates the theoretical power output of the dam. Can you help me find data from a reputable source that has either a CSV file I can download or an API call that contains at a minimum: The water head of the dam, some sort of identifier such as a name, and the flow rate out of the dam
 Given to CU Chat GPT on Sun, Nov 15 at 8:47 PM
 
@@ -22,6 +24,8 @@ where P_t is the turbine generated power in watts, p = rho (density of water in 
 H_n is the head (H in our dataframe), Q is the flow rate, synomomous with the Q from our dataframe, and n_t is the efficency from the turbine.
 Next, Find the three dams that generated the most power, and give the name, height, flow rate, turbine, and power generated.
 Given to CU Chat GPT Wed, Nov 18 at 9:28 PM
+
+(November 18, 9PM) Specification update: Turbine selection does depend on power input
 with the same code restricitons (pandas and basic python) write a function after the apower generation to see if the generated power is more than that turbine can handle, and if another turbine that is more capable would generate more power, and if not, cap the power at the turbine's cap
 Given to CU Chat GPT Wed, Nov 18 at 9:39 PM
 

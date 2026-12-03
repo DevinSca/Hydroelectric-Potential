@@ -1,5 +1,3 @@
-\usepackage{amsmath}
-
 # Hydroelectric-Potential
 ### Abstract
 We intend to analyze the hydroelectric potential of dams in the United States that don't already have hydroelectric infrastructure. Given the specifics of the dam, we will choose the most appropriate turbine, and calculate the maximum power generation capability of the dam.
@@ -8,6 +6,9 @@ We intend to analyze the hydroelectric potential of dams in the United States th
 We will be taking an inventory of dams from an API call from ArcGIS and cross-referencing the NIDIDs of each individual to remove any instances of dams that already are retrofitted with hydropower capabilities. We will also neglect dams that are missing required information to calculate the power generation (pool height, tailwater height, or flow rate)
 
 We then aim to determine the best turbine given the requirements we researched on head, flow, and efficiency limits for each design. After determining the appropriate turbine, the potential power generation will be calculated. We will compare the power generation capabilities of all entries we analyzed, and select the top 3 dams that would generate the most power and consequently, benefit the most from a hydroelectric installation.
+
+## How It Works:
+In order to use this project, python, pandas, numpy, and matplot must be installed. If not using the given csv files, Run PullCleanData.py first, then DataAnalysis.py, then either DataPlots.py or DataPlotComparingConditions.py. This project creates two CSV files, one for the dams to analyze, and one for the completed result. 
 
 ## Propeller research
 ### Axial/Propeller turbine:

@@ -10,7 +10,7 @@ We then aim to determine the best turbine given the requirements we researched o
 ## How It Works:
 In order to use this project, python, pandas, numpy, and matplot must be installed. If not using the given csv files, Run PullCleanData.py first, then DataAnalysis.py, then either DataPlots.py or DataPlotComparingConditions.py. This project creates two CSV files, one for the dams to analyze, and one for the completed result. 
 
-## Propeller research
+## Research for Turbine Data
 ### Axial/Propeller turbine:
 
 - Max flow 1,000,000 cfs
